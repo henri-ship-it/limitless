@@ -294,11 +294,21 @@ export function DailyJournal({
       {fields.length || intro.length || custom ? (
         <div className="border-t border-line">
           <Panel label="The exercise">
-            {intro.map((line, i) => (
-              <p key={i} className="text-[0.9375rem] leading-relaxed text-ink-72">
-                <EntryText text={line} />
-              </p>
-            ))}
+            {/*
+              * One passage, not a list of separate statements.
+              *
+              * These used to be siblings of everything else in the panel, so
+              * the panel's own gap fell between them and four sentences of a
+              * single instruction sat as far apart as the instruction sits
+              * from the boxes. Grouped here and spaced as paragraphs.
+              */}
+            {intro.length ? (
+              <div className="space-y-4">
+                {intro.map((line, i) => (
+                  <IntroLine key={i} text={line} />
+                ))}
+              </div>
+            ) : null}
 
             {/* The same flat ground and multiply blend the artwork is given at
               * the top of the page, so the second showing is the same picture
@@ -382,6 +392,33 @@ export function DailyJournal({
         </div>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * A line of the instruction above an exercise.
+ *
+ * A line that opens "1." or "2." is a step rather than a paragraph, so the
+ * number is set in a gutter of its own and the sentence runs as a block
+ * beside it. Written as a flex row rather than a text indent so a step that
+ * wraps lines up under its own first word instead of back under the number.
+ */
+function IntroLine({ text }: { text: string }) {
+  const step = /^(\d+)\.\s+([\s\S]*)$/.exec(text)
+  if (!step) {
+    return (
+      <p className="text-[0.9375rem] leading-relaxed text-ink-72">
+        <EntryText text={text} />
+      </p>
+    )
+  }
+  return (
+    <p className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-ink-72">
+      <span className="shrink-0 tabular-nums">{step[1]}.</span>
+      <span>
+        <EntryText text={step[2]} />
+      </span>
+    </p>
   )
 }
 
