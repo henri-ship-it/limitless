@@ -21,6 +21,7 @@ import { Conversations } from '@/components/admin/Conversations'
 import { ChatLines } from '@/components/admin/ChatLines'
 import { EntryList } from '@/components/admin/EntryList'
 import { TheirBlueprint } from '@/components/admin/TheirBlueprint'
+import { ClosingReflection, CheckIns, type Pulses, type Reflection } from '@/components/admin/TheirFeedback'
 import { BLUEPRINT_SLOT } from '@/content/blueprint'
 import { AltEmail } from '@/components/admin/AltEmail'
 import { DraftMessage } from '@/components/admin/DraftMessage'
@@ -141,6 +142,22 @@ export default async function MemberPage({ params }: { params: Promise<{ member:
             },
           ]}
         />
+      </Section>
+
+      {/*
+        * Deliberately not a seventh tab. The record's tabs are the evidence of
+        * somebody working; this is them talking back about the programme, and
+        * it is usually what an admin came to this page to find.
+        */}
+      <Section label="What they say about it">
+        <p className="label !mb-4">The closing reflection</p>
+        <ClosingReflection
+          filled={assessment.reflection as Reflection | undefined}
+          baseline={assessment.baseline as Reflection | undefined}
+        />
+
+        <p className="label !mt-10 !mb-4">Module check-ins</p>
+        <CheckIns pulse={assessment.pulse as Pulses | undefined} elite={profile.tier === 'elite'} />
       </Section>
 
       <div className="px-6 py-8 sm:px-10">

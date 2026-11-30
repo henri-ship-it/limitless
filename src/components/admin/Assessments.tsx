@@ -14,6 +14,10 @@ export type AssessmentData = {
   scorecard?: Filled
   preAssessment?: Filled
   baseline?: { scores?: Record<string, number>; answers?: Record<string, unknown>; takenAt?: string }
+  /** The closing reflection, saved in the same shape as the baseline. */
+  reflection?: { scores?: Record<string, number>; answers?: Record<string, unknown>; takenAt?: string }
+  /** The module check-ins, keyed w3, w7, w11, w15 or c1, c4, c8, c12. */
+  pulse?: Record<string, unknown>
 }
 
 /**
