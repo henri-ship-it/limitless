@@ -24,6 +24,7 @@ const {
   weekReleaseDate,
   weekStartDate,
 } = await import('../src/lib/cohort')
+const { weeks } = await import('../src/content/programme')
 
 let failures = 0
 
@@ -115,6 +116,29 @@ is('week 2 after the clocks go forward still opens at 7am UK', weekReleaseDate(2
 const fourOh = clockFor({ cohort: '4.0', programmeStartDate: null, digestSendHour: null })
 is('4.0 keeps the cohort date', fourOh.start, COHORT_CLOCK.start)
 is('4.0 keeps the Sunday-before release', Boolean(fourOh.onStartDay), false)
+
+/*
+ * What the people running it may read.
+ *
+ * The member half is the half that matters: this must never hand a member a
+ * week early, so it is asserted on every week of the programme rather than on
+ * a couple of them. The admin half reaches the end of the module, which is how
+ * the closing reflection on week sixteen can be walked before a cohort gets
+ * there, and no further.
+ */
+const partWayThrough = (week: number) =>
+  new Date(weekStartDate(week, COHORT_CLOCK).getTime() + 2 * 24 * 60 * 60 * 1000)
+
+let memberEarly = 0
+for (const week of weeks) {
+  if (unlockedThrough(partWayThrough(week.number), false, COHORT_CLOCK) !== week.number) memberEarly += 1
+}
+is('a member sees their own week and no more, every week', memberEarly, 0)
+
+is('admins read to the end of module 1 from week 1', unlockedThrough(partWayThrough(1), true, COHORT_CLOCK), 4)
+is('and still a week past the end of it', unlockedThrough(partWayThrough(4), true, COHORT_CLOCK), 5)
+is('module 4 opens whole, so the reflection can be walked', unlockedThrough(partWayThrough(13), true, COHORT_CLOCK), 16)
+is('and never past the end of the programme', unlockedThrough(partWayThrough(16), true, COHORT_CLOCK), weeks.length)
 
 if (failures) {
   console.error(`\n${failures} failed`)

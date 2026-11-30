@@ -128,9 +128,7 @@ export function currentWeek(now: Date = new Date(), clock: Clock = COHORT_CLOCK)
  * One week, which is the week they are about to open. Chris cannot check a
  * chapter on the Sunday afternoon it goes out if he first sees it at the same
  * moment everybody else does, and the alternative was ungating a week by hand
- * every Sunday. Further ahead than that is not offered on purpose: later
- * chapters are still being written, and a preview of an unfinished one is
- * worse than no preview.
+ * every Sunday.
  */
 const ADMIN_LOOKAHEAD = 1
 
@@ -164,7 +162,25 @@ export function unlockedThrough(
    * have opened anyway. Every week after this follows the schedule.
    */
   const open = clock.onStartDay ? currentWeek(now, clock) : Math.max(1, currentWeek(now, clock))
-  return isAdmin ? Math.min(weeks.length, open + ADMIN_LOOKAHEAD) : open
+  if (!isAdmin) return open
+
+  /*
+   * An admin reads to the end of the module they are in, or a week ahead,
+   * whichever is further.
+   *
+   * The week ahead is the Sunday check described above. The module is for
+   * everything that only exists at the end of one: the module workshop, and
+   * on module four the closing reflection, which is asked at the top of week
+   * sixteen and is the last thing on the programme anybody can see. A rule of
+   * one week meant the people running it would first meet that the same
+   * afternoon the cohort did. Bounded by the module rather than opened to the
+   * whole programme so this stays a review of the part in hand.
+   */
+  const current = weeks.find((week) => week.number === open)
+  const endOfModule = current
+    ? weeks.reduce((last, week) => (week.module === current.module ? Math.max(last, week.number) : last), open)
+    : open
+  return Math.min(weeks.length, Math.max(open + ADMIN_LOOKAHEAD, endOfModule))
 }
 
 /** Weeks ahead of release stay visible in the nav but locked. */
