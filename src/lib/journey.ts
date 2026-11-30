@@ -35,3 +35,32 @@ export async function journeyDone(
     return true
   }
 }
+
+/**
+ * The member's baseline scores, for the reflection to measure against.
+ *
+ * Null when there is none, and the reflection then shows where somebody is
+ * rather than inventing a climb from zero. Cohort 4.0 has no baseline on
+ * record, so null is the normal case for the first cohort to reach this.
+ *
+ * Lives here rather than on the journey page because the reflection is now
+ * asked from week sixteen as well, and both need the same answer.
+ */
+export async function baselineScores(memberId: string): Promise<Record<string, number> | null> {
+  if (!supabaseConfigured) return null
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from('profiles')
+      .select('assessment')
+      .eq('id', memberId)
+      .maybeSingle()
+    const filed = (data?.assessment as Record<string, unknown> | null)?.baseline as
+      | { scores?: Record<string, number> }
+      | undefined
+    const scores = filed?.scores
+    return scores && Object.keys(scores).length ? scores : null
+  } catch {
+    return null
+  }
+}

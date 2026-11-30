@@ -13,11 +13,14 @@ import { LastWeek } from '@/components/LastWeek'
 import { ProgrammeProgress } from '@/components/ProgrammeProgress'
 import { LockIcon } from '@/components/icons'
 import type { TocItem } from '@/components/OnThisPage'
-import { getWeek, moduleForWeek, weeks } from '@/content/programme'
+import { getWeek, moduleForWeek, tierInfo, weeks } from '@/content/programme'
 import { getDigest } from '@/content/digests'
 import { leadStyle } from '@/content/know-thyself'
 import { Pulse } from '@/components/Pulse'
 import { ReflectionAsk } from '@/components/ReflectionAsk'
+import { ReflectionModal } from '@/components/ReflectionModal'
+import { reflectionFor } from '@/content/journey'
+import { baselineScores } from '@/lib/journey'
 import { REFLECTION_WEEK, reflectionGate } from '@/content/reflection'
 import { journeyDone } from '@/lib/journey'
 import { isPulseWeek, pulseFor } from '@/content/pulse'
@@ -167,26 +170,43 @@ export default async function WeekPage({
         })
 
   if (hold) {
+    /*
+     * Asked over the week rather than on a page somewhere else.
+     *
+     * The week itself is still withheld here, by the server, exactly as it
+     * was: what sits behind the glass is the chapter's own heading and the
+     * ask, blurred, so the member can see where they are and that there is
+     * one thing in the way. Serving the week's reading and blurring it in the
+     * browser would be handing over the thing being held back (30 Nov 2026).
+     */
+    const theirTier = member?.tier ?? 'core'
     return (
-      <Shell toc={[{ id: 'reflection', label: 'Before you start' }]}>
-        <PageHeader
-          eyebrow={`Module ${String(module.number).padStart(2, '0')} · ${module.name}`}
-          title={week.title}
-          pills={
-            <>
-              <span className="pill">Week {String(n).padStart(2, '0')} of 16</span>
-              <span className="pill">{formatWeekStart(n, clock)}</span>
-            </>
-          }
+      <Shell>
+        <div className="reflection-behind" aria-hidden>
+          <PageHeader
+            eyebrow={`Module ${String(module.number).padStart(2, '0')} · ${module.name}`}
+            title={week.title}
+            pills={
+              <>
+                <span className="pill">Week {String(n).padStart(2, '0')} of 16</span>
+                <span className="pill">{formatWeekStart(n, clock)}</span>
+              </>
+            }
+          />
+          <ReflectionAsk held />
+        </div>
+        <ReflectionModal
+          spec={reflectionFor(theirTier)}
+          firstName={member?.firstName ?? null}
+          previous={member ? await baselineScores(member.id) : null}
+          tierLabel={tierInfo(theirTier).label}
+          next={{
+            href: `/week/${REFLECTION_WEEK}`,
+            title: 'That is the programme',
+            body: 'Week sixteen is open now. Go back and read it through.',
+            label: 'Back to the programme',
+          }}
         />
-        <ReflectionAsk held />
-        {prev ? (
-          <div className="flex flex-wrap items-center justify-end gap-4 px-6 py-8 sm:px-10">
-            <Link href={`/week/${prev.number}`} className="label hover:!text-ink">
-              ← {prev.title}
-            </Link>
-          </div>
-        ) : null}
       </Shell>
     )
   }

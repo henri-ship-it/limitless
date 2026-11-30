@@ -789,6 +789,26 @@ function Result({
         </div>
       )}
 
+      {/*
+        * The way back, which the reflection had none of.
+        *
+        * It ended on the scores with nothing to click, so the last thing a
+        * member did on the programme was reach a dead end. Asked over week
+        * sixteen it matters more again: this is what lifts the hold and lets
+        * them back into the week (Henri, 30 Nov 2026).
+        */}
+      {!baseline && next && (
+        <div className="mt-12 border border-accent bg-accent-soft p-6 sm:p-8">
+          <h2 className="font-caption text-[1.75rem] leading-[1] font-bold uppercase">
+            {next.title}
+          </h2>
+          <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-72">{next.body}</p>
+          <a href={next.href} className={`${button} inline-block`}>
+            {next.label}
+          </a>
+        </div>
+      )}
+
       <p className="mt-8 text-[0.875rem] leading-relaxed text-ink-40">
         {preview
           ? 'Example answers, so this page can be read without filling it in. Nothing here belongs to anybody and nothing was saved.'

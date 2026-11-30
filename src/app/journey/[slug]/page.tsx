@@ -1,9 +1,11 @@
 import { notFound } from 'next/navigation'
 
 import { Journey } from './Journey'
-import { journeyFor, JOURNEYS } from '@/content/journey'
+import { journeyFor, reflectionFor, JOURNEYS } from '@/content/journey'
 import { WELCOME_CALL, tierInfo } from '@/content/programme'
 import { getMember } from '@/lib/member'
+import { baselineScores } from '@/lib/journey'
+import { REFLECTION_WEEK } from '@/content/reflection'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseConfigured } from '@/lib/env'
 
@@ -30,30 +32,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /**
- * The member's baseline scores, for the reflection to measure against.
+ * Where the reflection lets somebody out.
  *
- * Returns null when there is none, and the reflection then shows where
- * somebody is rather than inventing a climb from zero. Members who joined
- * before this existed will not have one, which is the normal case for the
- * first cohort through it.
+ * It used to end on the scores with nothing to click, so the last thing a
+ * member did on the programme was reach a dead end on a page that is not even
+ * part of it.
  */
-async function baselineScores(memberId: string): Promise<Record<string, number> | null> {
-  if (!supabaseConfigured) return null
-  try {
-    const supabase = await createClient()
-    const { data } = await supabase
-      .from('profiles')
-      .select('assessment')
-      .eq('id', memberId)
-      .maybeSingle()
-    const filed = (data?.assessment as Record<string, unknown> | null)?.baseline as
-      | { scores?: Record<string, number> }
-      | undefined
-    const scores = filed?.scores
-    return scores && Object.keys(scores).length ? scores : null
-  } catch {
-    return null
-  }
+const BACK_TO_WEEK = {
+  href: `/week/${REFLECTION_WEEK}`,
+  title: 'That is the programme',
+  body: 'Week sixteen is open. Go back and read it through.',
+  label: 'Back to the programme',
 }
 
 /** Where the example member started, so the example reflection has a distance. */
@@ -78,7 +67,15 @@ export default async function JourneyPage({
   if (!journey) notFound()
 
   const member = await getMember()
-  const info = tierInfo(member?.tier ?? 'core')
+  const tier = member?.tier ?? 'core'
+  const info = tierInfo(tier)
+
+  /*
+   * The reflection asks which parts did the work, and only offers the parts
+   * this member had. Core worked through it alone, so the workshops, the
+   * drop-ins, the group and Chris are not on their list.
+   */
+  const spec = journey.slug === 'reflection' ? reflectionFor(tier) : journey
 
   /*
    * `?preview` opens on a finished result built from made-up answers, so the
@@ -93,7 +90,7 @@ export default async function JourneyPage({
 
   return (
     <Journey
-      spec={journey}
+      spec={spec}
       firstName={member?.firstName ?? null}
       /*
        * Pro and Elite finish on booking the welcome call. Core and Elevate are
@@ -133,7 +130,9 @@ export default async function JourneyPage({
               body: 'Last step. Pick the day your sixteen weeks begin and the time your weekly digest lands.',
               label: 'Choose my start date',
             }
-          : null
+          : journey.slug === 'reflection'
+            ? BACK_TO_WEEK
+            : null
       }
     />
   )

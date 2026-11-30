@@ -406,3 +406,31 @@ summary {
 .welcome-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .55); }
 .welcome-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media (prefers-reduced-motion: reduce) { .welcome-in > * { animation: none; } }
+
+/*
+ * The closing reflection, asked over week sixteen rather than on a page of its
+ * own (Henri, 30 Nov 2026).
+ *
+ * The flow was built as a page: its wrappers are full height mains painted in
+ * the page background. Inside the dialog that would cover the very thing the
+ * dialog is meant to sit over, so they are flattened here rather than threaded
+ * through a thousand lines of component as a prop. Scoped to the dialog, so
+ * the standalone page is untouched.
+ */
+.reflection-dialog main {
+  min-height: 0;
+  background: transparent;
+  padding: 0;
+  display: block;
+}
+.reflection-dialog main > div {
+  max-width: none;
+  margin: 0 auto;
+}
+
+/* What is behind it: present, plainly out of reach, and unreadable. */
+.reflection-behind {
+  filter: blur(5px) saturate(0.7);
+  pointer-events: none;
+  user-select: none;
+}

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { journeyFor, questionsOf, spineScores, type Question } from '@/content/journey'
+import { journeyFor, reflectionFor, questionsOf, spineScores, type Question } from '@/content/journey'
 import { createClient } from '@/lib/supabase/server'
 import { PREVIEW_BASELINE_COOKIE, previewEnrolment, supabaseConfigured } from '@/lib/env'
 
@@ -81,9 +81,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const user = auth.user
   if (!user) return NextResponse.json({ error: 'Sign in first' }, { status: 401 })
 
+  /*
+   * Read the row first, because the tier decides which answers are even
+   * offered. Validating the reflection against the full list would let a
+   * Core member be credited with a drop-in call they never had, which is the
+   * thing narrowing the question was for.
+   */
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('assessment, tier')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  const asked = journey.slug === 'reflection' ? reflectionFor(profile?.tier ?? 'core') : journey
+
   const source = given as Record<string, unknown>
   const answers: Record<string, number | string | string[]> = {}
-  for (const question of questionsOf(journey)) {
+  for (const question of questionsOf(asked)) {
     const value = clean(question, source[question.id])
     if (value !== undefined) answers[question.id] = value
   }
@@ -99,12 +113,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
    * Know Thyself and Light The Fire included, so replacing it wholesale would
    * throw their behavioural style away.
    */
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('assessment')
-    .eq('id', user.id)
-    .maybeSingle()
-
   const held = (profile?.assessment ?? {}) as Record<string, unknown>
 
   const { error } = await supabase

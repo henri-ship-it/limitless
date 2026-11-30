@@ -10,6 +10,7 @@
  */
 import { TIERS, modeFor, tierInfo, type Tier } from '../src/content/programme'
 import { checklistFor } from '../src/content/checklist'
+import { valuableOptions } from '../src/content/journey'
 
 let failures = 0
 
@@ -78,6 +79,28 @@ is('Core is not sent to the drop-in', setup('core').includes('drop-in'), false)
 is('Pro is', setup('pro').includes('drop-in'), true)
 is('Core is not sent to the WhatsApp group', setup('core').includes('whatsapp'), false)
 is('the year long list is never the weekly one', setup('elevate').includes('journal'), false)
+
+/*
+ * What the closing reflection offers to credit.
+ *
+ * Only what the member had. Asked the full list, a Core member reads four
+ * things they were never sold and the answers come back unusable, because
+ * there is no telling a part that did nothing from one that was never there.
+ */
+const credits = (tier: Tier) => valuableOptions(tier)
+const hasGroupParts = (tier: Tier) =>
+  ['The live workshops', 'The drop-in calls', 'The group'].some((o) => credits(tier).includes(o))
+
+is('Core is not asked to credit the workshops', credits('core').includes('The live workshops'), false)
+is('nor the drop-ins', credits('core').includes('The drop-in calls'), false)
+is('nor the group', credits('core').includes('The group'), false)
+is('nor time with Chris', credits('core').includes('The one to one time with Chris'), false)
+is('Core still credits what it bought', credits('core').length, 3)
+is('Pro is asked about all of it', credits('pro').length, 7)
+is('Elite credits Chris', credits('elite').includes('The one to one time with Chris'), true)
+is('but not a group it never had', hasGroupParts('elite'), false)
+is('Elevate is alone with the journal', credits('elevate').length, 3)
+is('every option is something that tier bought', TIERS.every((t) => credits(t.key).length >= 3), true)
 
 console.log(failures ? `\n${failures} failed` : '\ntiers hold')
 process.exit(failures ? 1 : 0)

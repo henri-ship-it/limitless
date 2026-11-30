@@ -31,6 +31,8 @@
  * No em dashes or en dashes anywhere in the copy. British spelling.
  */
 
+import { tierInfo } from './programme'
+
 export type Question =
   | {
       kind: 'scale'
@@ -515,6 +517,56 @@ export const REFLECTION: Journey = {
 }
 
 export const JOURNEYS: Journey[] = [BASELINE, REFLECTION]
+
+/**
+ * Which parts of the programme a member is asked to credit.
+ *
+ * Only the parts they actually had. Core buys the sixteen weeks and works
+ * through them alone: no live workshop, no drop-in, no group, no Chris. Asked
+ * the full list, a Core member reads four things they were never offered and
+ * is left to work out whether they missed them or never had them, and the
+ * answers come back unusable either way because there is no telling a part
+ * that did nothing from one that was never there.
+ *
+ * Read off the tier's own flags rather than listed per product, so a tier that
+ * changes what it includes changes this with it. That is also why Elite, which
+ * has Chris but no group, is offered the one to one and not the drop-ins,
+ * rather than simply being handed Pro's list.
+ */
+const VALUABLE_ALWAYS = ['The physical journal', 'The masterclass videos', 'The weekly digests']
+const VALUABLE_GROUP = ['The live workshops', 'The drop-in calls', 'The group']
+const VALUABLE_CHRIS = 'The one to one time with Chris'
+
+export function valuableOptions(tier: string): string[] {
+  const info = tierInfo(tier)
+  return [
+    ...VALUABLE_ALWAYS,
+    ...(info.groupCalls ? VALUABLE_GROUP : []),
+    ...(info.groupCalls || info.oneToOne ? [VALUABLE_CHRIS] : []),
+  ]
+}
+
+/**
+ * The reflection as a given tier sees it.
+ *
+ * The same object every time apart from the one question, so the member and
+ * the route that validates their answers are reading the same list and a tier
+ * cannot be credited with something it never had.
+ */
+export function reflectionFor(tier: string): Journey {
+  const options = valuableOptions(tier)
+  return {
+    ...REFLECTION,
+    rounds: REFLECTION.rounds.map((round) => ({
+      ...round,
+      questions: round.questions.map((question) =>
+        question.kind === 'multi' && question.id === 'valuable'
+          ? { ...question, options }
+          : question,
+      ),
+    })),
+  }
+}
 
 export function journeyFor(slug: string): Journey | undefined {
   return JOURNEYS.find((journey) => journey.slug === slug)
