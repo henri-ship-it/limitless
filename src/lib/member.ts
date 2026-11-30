@@ -1,7 +1,8 @@
 import { cache } from 'react'
+import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import type { Tier } from '@/content/programme'
-import { previewTier, supabaseConfigured } from './env'
+import { PREVIEW_START_COOKIE, previewEnrolment, previewTier, supabaseConfigured } from './env'
 
 export type Member = {
   id: string
@@ -33,6 +34,24 @@ export type Member = {
   /** Whether the printed journal was in the basket. */
   journalOrdered: boolean
   onboardedAt: string | null
+  /** When their row was written, which for a buyer is the day they paid. */
+  createdAt: string | null
+  /** IANA time zone they chose their digest hour in. */
+  timeZone: string | null
+}
+
+/** PREVIEW ONLY. The start date and digest hour "saved" in the preview cookie. */
+async function previewStart(): Promise<{ date: string; hour: number; tz: string } | null> {
+  try {
+    const raw = (await cookies()).get(PREVIEW_START_COOKIE)?.value
+    if (!raw) return null
+    const held = JSON.parse(raw) as { date?: unknown; hour?: unknown; tz?: unknown }
+    if (typeof held.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(held.date)) return null
+    if (typeof held.hour !== 'number') return null
+    return { date: held.date, hour: held.hour, tz: typeof held.tz === 'string' ? held.tz : 'Europe/London' }
+  } catch {
+    return null
+  }
 }
 
 /** Below this, seeing someone again is not worth a write. */
@@ -44,6 +63,32 @@ const SEEN_EVERY_MS = 15 * 60 * 1000
  */
 export const getMember = cache(async (): Promise<Member | null> => {
   if (!supabaseConfigured) {
+    /*
+     * PREVIEW ONLY (PREVIEW_ENROLMENT=evergreen). A fresh Core 5.0 buyer who
+     * paid today: no start date or digest hour until the onboarding form sets
+     * the preview cookie, not onboarded, and not an admin, so the setup gates
+     * in Shell apply exactly as they would to a real member.
+     */
+    if (previewEnrolment === 'evergreen') {
+      const chosen = await previewStart()
+      return {
+        id: 'preview',
+        email: 'preview@lmntaryperformance.com',
+        firstName: null,
+        tier: previewTier,
+        cohort: '5.0',
+        isAdmin: false,
+        personalisedNudges: true,
+        eliteStartDate: null,
+        enrolment: 'evergreen',
+        programmeStartDate: chosen?.date ?? null,
+        digestSendHour: chosen?.hour ?? null,
+        journalOrdered: true,
+        onboardedAt: chosen ? new Date().toISOString() : null,
+        createdAt: new Date().toISOString(),
+        timeZone: chosen?.tz ?? null,
+      }
+    }
     return {
       id: 'preview',
       email: 'preview@lmntaryperformance.com',
@@ -58,6 +103,8 @@ export const getMember = cache(async (): Promise<Member | null> => {
       digestSendHour: null,
       journalOrdered: true,
       onboardedAt: '2026-08-24T10:00:00Z',
+      createdAt: '2026-08-20T10:00:00Z',
+      timeZone: 'Europe/London',
     }
   }
 
@@ -79,7 +126,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
     .from('profiles')
     // One literal, however long: the generated types read this string to work
     // out the shape of the row, and anything built up in pieces reads as text.
-    .select('first_name, tier, cohort, is_admin, personalised_nudges, last_seen_at, elite_start_date, enrolment, programme_start_date, digest_send_hour, journal_ordered, onboarded_at')
+    .select('first_name, tier, cohort, is_admin, personalised_nudges, last_seen_at, elite_start_date, enrolment, programme_start_date, digest_send_hour, journal_ordered, onboarded_at, created_at, time_zone')
     .eq('id', user.id)
     .single()
 
@@ -113,6 +160,8 @@ export const getMember = cache(async (): Promise<Member | null> => {
     digestSendHour: (profile?.digest_send_hour as number | null) ?? null,
     journalOrdered: profile?.journal_ordered ?? false,
     onboardedAt: (profile?.onboarded_at as string | null) ?? null,
+    createdAt: (profile?.created_at as string | null) ?? null,
+    timeZone: (profile?.time_zone as string | null) ?? null,
   }
 })
 

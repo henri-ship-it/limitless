@@ -87,6 +87,35 @@ const soon = clockFor({ programmeStartDate: '2099-01-05', digestSendHour: null }
 is('a start date ahead still opens week 1', unlockedThrough(new Date(), false, soon), 1)
 is('and nothing past it', isUnlocked(2, false, new Date(), soon), false)
 
+// ---- 5.0: a member's own date, released on the day itself (29 Nov 2026) ----
+
+const evergreenNone = clockFor({ enrolment: 'evergreen', cohort: '5.0', programmeStartDate: null, digestSendHour: null })
+is('evergreen with no date has nothing open', unlockedThrough(new Date('2027-01-10T12:00:00Z'), false, evergreenNone), 0)
+
+const proUnscheduled = clockFor({ enrolment: 'cohort', cohort: '5.0', programmeStartDate: null, digestSendHour: null })
+is('5.0 Pro before the cohort is scheduled has nothing open', unlockedThrough(new Date('2027-01-10T12:00:00Z'), false, proUnscheduled), 0)
+
+const fromThursday = clockFor({ enrolment: 'evergreen', cohort: '5.0', programmeStartDate: '2027-01-14', digestSendHour: 7 })
+is('the day before their start, nothing', unlockedThrough(new Date('2027-01-13T20:00:00Z'), false, fromThursday), 0)
+is('their start day, before 7am UK, nothing', unlockedThrough(new Date('2027-01-14T06:30:00Z'), false, fromThursday), 0)
+is('their start day, from 7am UK, week 1', unlockedThrough(new Date('2027-01-14T07:00:00Z'), false, fromThursday), 1)
+is('six days in, still week 1', unlockedThrough(new Date('2027-01-20T18:00:00Z'), false, fromThursday), 1)
+is('seven days on at 7am, week 2', unlockedThrough(new Date('2027-01-21T07:00:00Z'), false, fromThursday), 2)
+
+const summer = clockFor({ enrolment: 'evergreen', cohort: '5.0', programmeStartDate: '2027-06-03', digestSendHour: 12 })
+is('in BST, noon UK is 11:00 UTC', weekReleaseDate(1, summer).toISOString(), '2027-06-03T11:00:00.000Z')
+
+const newYork = clockFor({ enrolment: 'evergreen', cohort: '5.0', programmeStartDate: '2027-01-14', digestSendHour: 7, timeZone: 'America/New_York' })
+is('7am in New York is 12:00 UTC in January', weekReleaseDate(1, newYork).toISOString(), '2027-01-14T12:00:00.000Z')
+const sydney = clockFor({ enrolment: 'evergreen', cohort: '5.0', programmeStartDate: '2027-01-14', digestSendHour: 18, timeZone: 'Australia/Sydney' })
+is('6pm in Sydney is 07:00 UTC in January', weekReleaseDate(1, sydney).toISOString(), '2027-01-14T07:00:00.000Z')
+const acrossChange = clockFor({ enrolment: 'evergreen', cohort: '5.0', programmeStartDate: '2027-03-25', digestSendHour: 7, timeZone: 'Europe/London' })
+is('week 2 after the clocks go forward still opens at 7am UK', weekReleaseDate(2, acrossChange).toISOString(), '2027-04-01T06:00:00.000Z')
+
+const fourOh = clockFor({ cohort: '4.0', programmeStartDate: null, digestSendHour: null })
+is('4.0 keeps the cohort date', fourOh.start, COHORT_CLOCK.start)
+is('4.0 keeps the Sunday-before release', Boolean(fourOh.onStartDay), false)
+
 if (failures) {
   console.error(`\n${failures} failed`)
   process.exit(1)

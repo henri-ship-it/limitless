@@ -33,3 +33,20 @@ export const previewTier =
  */
 export const unlockAllWeeks =
   process.env.NODE_ENV !== 'production' && process.env.UNLOCK_ALL_WEEKS === 'true'
+
+/**
+ * PREVIEW ONLY. Makes the preview build's stub member a fresh Core 5.0 buyer:
+ * evergreen, no start date, no digest hour, not onboarded, so the baseline and
+ * start-date onboarding can be walked on a Vercel preview (Henri, 30 Nov 2026).
+ *
+ * Read only when Supabase is not configured, so it can never change anything
+ * for a real member. What the visitor "saves" lives in the cookies below and
+ * never reaches a database.
+ */
+export const previewEnrolment: 'cohort' | 'evergreen' =
+  !supabaseConfigured && process.env.PREVIEW_ENROLMENT === 'evergreen' ? 'evergreen' : 'cohort'
+
+/** PREVIEW ONLY. Cookie names for the faked onboarding saves. */
+export const PREVIEW_BASELINE_COOKIE = 'preview_baseline'
+export const PREVIEW_START_COOKIE = 'preview_start'
+export const PREVIEW_TOURED_COOKIE = 'preview_toured'

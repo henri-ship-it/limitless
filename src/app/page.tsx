@@ -33,7 +33,7 @@ export default async function StartGuide() {
     ? await getProgress(member.id)
     : { completedItems: new Set<string>(), completedWeeks: new Set<number>() }
   const tier = member?.tier ?? 'core'
-  const items = checklistFor(tier)
+  const items = checklistFor(tier, member ? { evergreen: member.enrolment === 'evergreen', journalOrdered: member.journalOrdered } : undefined)
   const clock = clockFor(member)
   const active = currentWeek(new Date(), clock)
   const openThrough = unlockedThrough(new Date(), member?.isAdmin ?? false, clock)
@@ -50,7 +50,7 @@ export default async function StartGuide() {
   return (
     <Shell toc={tocFor(settingUp)}>
       <PageHeader
-        eyebrow={`Cohort ${member?.cohort ?? COHORT.label}`}
+        eyebrow={member?.enrolment === 'evergreen' ? 'Limitless Core' : `Cohort ${member?.cohort ?? COHORT.label}`}
         title={member?.firstName ? `Welcome, ${member.firstName}` : 'Start Guide'}
         lede="Sixteen weeks, four modules, one journal. This page covers how the programme runs and where you are in it."
         pills={

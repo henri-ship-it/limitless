@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { supabaseConfigured } from './env'
+import { cookies } from 'next/headers'
+import { PREVIEW_BASELINE_COOKIE, PREVIEW_TOURED_COOKIE, previewEnrolment, supabaseConfigured } from './env'
 import { onRebuiltJourney } from '@/content/programme'
 
 /**
@@ -21,6 +22,12 @@ export type Setup = {
 export const TOUR_SLOT = 'tour'
 
 export async function getSetup(memberId: string, cohort: string): Promise<Setup> {
+  /* PREVIEW ONLY (PREVIEW_ENROLMENT=evergreen): setup applies, and the baseline
+     counts as done once the preview cookie says so. Never reads a database. */
+  if (!supabaseConfigured && previewEnrolment === 'evergreen') {
+    const jar = await cookies()
+    return { hasBaseline: jar.get(PREVIEW_BASELINE_COOKIE)?.value === '1', toured: jar.get(PREVIEW_TOURED_COOKIE)?.value === '1', applies: true }
+  }
   const applies = onRebuiltJourney(cohort)
   if (!supabaseConfigured || !applies) {
     return { hasBaseline: true, toured: true, applies: false }
@@ -54,6 +61,7 @@ export async function getSetup(memberId: string, cohort: string): Promise<Setup>
  */
 export const OPEN_WHILE_SETTING_UP = [
   '/journey',
+  '/onboarding',
   '/account',
   '/privacy',
   '/terms',

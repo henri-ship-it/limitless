@@ -36,7 +36,7 @@ export const checklist: ChecklistItem[] = [
     key: 'pre-assessment',
     label: 'Set your baseline',
     detail:
-      'Fourteen questions, about six minutes. It is the line the whole sixteen weeks gets measured against, and you answer the same six again at the end.',
+      'Fourteen questions. Take as long as you like, but try to do it in one sitting. It is the line the whole sixteen weeks gets measured against, and you answer the same six again at the end.',
     link: { label: 'Start your baseline', href: '/journey/baseline' },
   },
   {
@@ -85,8 +85,22 @@ export const eliteChecklist: ChecklistItem[] = [
   },
 ]
 
-export function checklistFor(tier: Tier): ChecklistItem[] {
+export function checklistFor(
+  tier: Tier,
+  /** A Core member on their own date (5.0): no cohort call, and the baseline is done in onboarding. */
+  own?: { evergreen: boolean; journalOrdered: boolean },
+): ChecklistItem[] {
   const info = tierInfo(tier)
+
+  if (own?.evergreen && info.mode !== 'elite') {
+    return checklist.filter(
+      (item) =>
+        (!item.tier || item.tier === tier) &&
+        item.key !== 'onboarding-recording' &&
+        item.key !== 'pre-assessment' &&
+        (item.key !== 'journal' || own.journalOrdered),
+    )
+  }
 
   /*
    * Which list, then which of its items. The journal decides the list, because

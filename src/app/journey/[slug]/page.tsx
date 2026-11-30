@@ -118,6 +118,23 @@ export default async function JourneyPage({
               : null
       }
       preview={preview}
+      /* Chris's welcome before the baseline: Core has its own (Henri, 30 Nov 2026). */
+      welcomeVideo={journey.slug === 'baseline' ? ((member?.tier ?? 'core') === 'core' ? 'ZTCUSWI3lC4' : 'JgZa32Hk0DI') : null}
+      tierLabel={info.label}
+      /*
+       * A Core member still setting up goes on to choose their start date
+       * rather than to a chapter that has not opened yet (29 Nov 2026).
+       */
+      next={
+        journey.slug === 'baseline' && member?.enrolment === 'evergreen' && !member.programmeStartDate
+          ? {
+              href: '/onboarding',
+              title: 'Choose your start date',
+              body: 'Last step. Pick the day your sixteen weeks begin and the time your weekly digest lands.',
+              label: 'Choose my start date',
+            }
+          : null
+      }
     />
   )
 }

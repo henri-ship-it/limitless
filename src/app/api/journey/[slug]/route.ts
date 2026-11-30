@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 
 import { journeyFor, questionsOf, spineScores, type Question } from '@/content/journey'
 import { createClient } from '@/lib/supabase/server'
-import { supabaseConfigured } from '@/lib/env'
+import { PREVIEW_BASELINE_COOKIE, previewEnrolment, supabaseConfigured } from '@/lib/env'
 
 /**
  * Receives a finished baseline or reflection.
@@ -54,6 +54,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   if (!journey) return NextResponse.json({ error: 'Unknown journey' }, { status: 404 })
 
   if (!supabaseConfigured) {
+    /* PREVIEW ONLY (PREVIEW_ENROLMENT=evergreen): a finished baseline is
+       "saved" as a cookie so onboarding can carry on. Nothing is stored. */
+    if (previewEnrolment === 'evergreen' && journey.slug === 'baseline') {
+      const response = NextResponse.json({ ok: true, preview: true })
+      response.cookies.set(PREVIEW_BASELINE_COOKIE, '1', { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' })
+      return response
+    }
     return NextResponse.json({ error: 'Not configured' }, { status: 503 })
   }
 

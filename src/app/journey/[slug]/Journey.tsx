@@ -33,6 +33,7 @@ import { DayCurve } from './DayCurve'
  */
 
 type Stage =
+  | { at: 'welcome' }
   | { at: 'intro' }
   | { at: 'round'; round: number }
   | { at: 'question'; round: number; index: number }
@@ -49,10 +50,19 @@ export function Journey({
   /** The member's baseline, when they have one. Only the reflection uses it. */
   previous,
   preview = 'no',
+  next = null,
+  welcomeVideo = null,
+  tierLabel = null,
 }: {
   spec: Spec
   firstName: string | null
   welcomeCall: string | null
+  /** Chris's welcome, shown before the baseline begins (Henri, 30 Nov 2026). A YouTube id. */
+  welcomeVideo?: string | null
+  /** The member's plan, for the pill on their starting point: "Core", "Pro". */
+  tierLabel?: string | null
+  /** Where a baseline taken during onboarding leads, in place of chapter one. */
+  next?: { href: string; title: string; body: string; label: string } | null
   previous: Record<string, number> | null
   /*
    * 'result' opens on a finished example, for looking at the page without
@@ -64,7 +74,7 @@ export function Journey({
 }) {
   const example = preview !== 'no'
   const [stage, setStage] = useState<Stage>(
-    preview === 'result' ? { at: 'done' } : { at: 'intro' },
+    preview === 'result' ? { at: 'done' } : spec.slug === 'baseline' && welcomeVideo ? { at: 'welcome' } : { at: 'intro' },
   )
   const [answers, setAnswers] = useState<Answers>(preview === 'result' ? EXAMPLE : {})
   const [problem, setProblem] = useState<string | null>(null)
@@ -161,6 +171,33 @@ export function Journey({
       setProblem(error instanceof Error ? error.message : 'That did not save')
       setStage({ at: 'between', round: spec.rounds.length - 1 })
     }
+  }
+
+  if (stage.at === 'welcome' && welcomeVideo) {
+    return (
+      <Card wide>
+        <div className="welcome-in">
+          <p className="label text-accent">Welcome to Limitless{tierLabel ? ` ${tierLabel}` : ''}</p>
+          <h1 className="mt-3 font-caption text-[2.5rem] leading-[0.95] font-bold tracking-[-0.01em] uppercase">
+            {firstName ? `You’re in, ${firstName}` : 'You’re in'}
+          </h1>
+          <p className="mt-4 text-[1.0625rem] leading-relaxed text-ink-72">
+            Before anything else, a hello from Chris. Press play, then we’ll get you set up.
+          </p>
+          <div className="welcome-video mt-7">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${welcomeVideo}?rel=0&modestbranding=1&playsinline=1`}
+              title="A welcome from Chris"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+          <button type="button" onClick={() => setStage({ at: 'intro' })} className={button}>
+            Let’s go →
+          </button>
+        </div>
+      </Card>
+    )
   }
 
   if (stage.at === 'intro') {
@@ -311,6 +348,9 @@ export function Journey({
       previous={previous}
       welcomeCall={welcomeCall}
       preview={example}
+      next={next}
+      firstName={firstName}
+      tierLabel={tierLabel}
     />
   )
 }
@@ -589,12 +629,18 @@ function Result({
   previous,
   welcomeCall,
   preview,
+  next,
+  firstName = null,
+  tierLabel = null,
 }: {
   spec: Spec
   answers: Answers
   previous: Record<string, number> | null
   welcomeCall: string | null
   preview: boolean
+  next: { href: string; title: string; body: string; label: string } | null
+  firstName?: string | null
+  tierLabel?: string | null
 }) {
   const scores = spineScores(answers as Record<string, unknown>)
   const moves = previous ? movement(previous, scores) : []
@@ -608,9 +654,28 @@ function Result({
 
   return (
     <Wide>
+      {baseline && (firstName || tierLabel) && (
+        <p className="mb-4 flex flex-wrap items-center gap-2.5">
+          {firstName && <span className="text-[1.0625rem] font-medium">{firstName}</span>}
+          {tierLabel && <span className="label rounded-full border border-accent bg-accent-soft px-3 py-1 text-ink">Limitless {tierLabel}</span>}
+        </p>
+      )}
       <h1 className="font-caption text-[2.75rem] leading-[0.9] font-bold tracking-[-0.01em] uppercase">
         {baseline ? 'Your starting point' : moves.length ? 'What moved' : 'Where you are now'}
       </h1>
+
+      {/* The one thing left to do, up top and kept in view as they read (Henri, 30 Nov 2026). */}
+      {baseline && !welcomeCall && next && (
+        <div style={{ background: 'linear-gradient(var(--color-accent-soft), var(--color-accent-soft)), var(--color-surface)' }} className="sticky top-3 z-20 mt-6 flex flex-col gap-3 border border-accent p-4 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div>
+            <p className="font-caption text-[1.25rem] leading-none font-bold uppercase">{next.title}</p>
+            <p className="mt-1.5 text-[0.875rem] leading-snug text-ink-72">{next.body}</p>
+          </div>
+          <a href={next.href} className="shrink-0 bg-ink px-5 py-3 text-center text-[0.875rem] font-medium text-surface transition-opacity hover:opacity-90">
+            {next.label}
+          </a>
+        </div>
+      )}
       {!baseline && (
         <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink-72">
           {moves.length
@@ -709,7 +774,8 @@ function Result({
         </div>
       )}
 
-      {baseline && !welcomeCall && (
+
+      {baseline && !welcomeCall && !next && (
         <div className="mt-12 border border-line p-6 sm:p-8">
           <h2 className="font-caption text-[1.75rem] leading-[1] font-bold uppercase">
             Start chapter one

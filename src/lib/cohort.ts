@@ -1,4 +1,4 @@
-import { COHORT, weeks } from '@/content/programme'
+import { COHORT, onRebuiltJourney, weeks } from '@/content/programme'
 import { previewWeek, unlockAllWeeks } from './env'
 
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000
@@ -26,8 +26,20 @@ const RELEASE_HOUR_UK = 16
 export type Clock = {
   /** The day week 1 begins. Null when the member has not chosen one. */
   start: string | null
-  /** The hour, UK, that a week opens on the day before it begins. */
+  /** The hour, UK, that a week opens. */
   releaseHour: number
+  /**
+   * Whether a week opens on its own first day rather than the afternoon before.
+   * True for a member on their own date: their digest lands on the morning or
+   * afternoon they chose, on the day the week begins, and the chapter opens with
+   * it (Henri, 29 Nov 2026). The 4.0 cohort keeps its Sunday-before release.
+   */
+  onStartDay?: boolean
+  /**
+   * The member's own time zone (IANA), so their week opens at the hour they
+   * chose where they live (Henri, 29 Nov 2026). The 4.0 cohort runs on UK time.
+   */
+  timeZone?: string
 }
 
 export const COHORT_CLOCK: Clock = { start: COHORT.startDate, releaseHour: RELEASE_HOUR_UK }
@@ -41,9 +53,31 @@ export const COHORT_CLOCK: Clock = { start: COHORT.startDate, releaseHour: RELEA
  * stopped, which is onboarding's job to fix.
  */
 export function clockFor(
-  member: { programmeStartDate?: string | null; digestSendHour?: number | null } | null,
+  member: {
+    programmeStartDate?: string | null
+    digestSendHour?: number | null
+    cohort?: string | null
+    enrolment?: 'cohort' | 'evergreen' | null
+    timeZone?: string | null
+  } | null,
 ): Clock {
   if (!member) return COHORT_CLOCK
+
+  /*
+   * 5.0 onwards has no shared date in code. An evergreen Core member runs on the
+   * date they chose in onboarding, and until they choose, nothing is open. A
+   * cohort member on 5.0 (Pro) runs on the date set on their row when the
+   * cohort is scheduled, and until then nothing is open either. Only 4.0 falls
+   * back to the cohort constant, which is the cohort that constant describes.
+   */
+  if (member.enrolment === 'evergreen' || (member.cohort && onRebuiltJourney(member.cohort))) {
+    return {
+      start: member.programmeStartDate ?? null,
+      releaseHour: member.digestSendHour ?? RELEASE_HOUR_UK,
+      onStartDay: true,
+      timeZone: member.timeZone || 'Europe/London',
+    }
+  }
 
   return {
     start: member.programmeStartDate ?? COHORT_CLOCK.start,
@@ -56,6 +90,12 @@ export function clockFor(
  * The programme runs across the October clock change, so weeks either side of
  * it release at different UTC times.
  */
+function zoneOffset(date: Date, timeZone = 'Europe/London'): number {
+  const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }))
+  const there = new Date(date.toLocaleString('en-US', { timeZone }))
+  return there.getTime() - utc.getTime()
+}
+
 function londonOffset(date: Date): number {
   const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }))
   const london = new Date(date.toLocaleString('en-US', { timeZone: 'Europe/London' }))
@@ -123,7 +163,7 @@ export function unlockedThrough(
    * find a chapter rather than a locked door, and by that afternoon it would
    * have opened anyway. Every week after this follows the schedule.
    */
-  const open = Math.max(1, currentWeek(now, clock))
+  const open = clock.onStartDay ? currentWeek(now, clock) : Math.max(1, currentWeek(now, clock))
   return isAdmin ? Math.min(weeks.length, open + ADMIN_LOOKAHEAD) : open
 }
 
@@ -154,6 +194,13 @@ export function weekStartDate(week: number, clock: Clock = COHORT_CLOCK): Date {
 export function weekReleaseDate(week: number, clock: Clock = COHORT_CLOCK): Date {
   const first = weekStartDate(week, clock)
   // Midnight UK on the first day, then back to the release hour the day before.
+  if (clock.onStartDay) {
+    // Midnight where the member lives on their week's first day, then their hour.
+    const midnight = new Date(first.getTime() - zoneOffset(first, clock.timeZone))
+    const release = new Date(midnight.getTime() + clock.releaseHour * MS_PER_HOUR)
+    // Across a clock change the offset at midnight and at the hour can differ.
+    return new Date(release.getTime() + zoneOffset(midnight, clock.timeZone) - zoneOffset(release, clock.timeZone))
+  }
   const midnightUk = new Date(first.getTime() - londonOffset(first))
   return new Date(midnightUk.getTime() - (24 - clock.releaseHour) * MS_PER_HOUR)
 }

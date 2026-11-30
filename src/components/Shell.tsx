@@ -77,8 +77,22 @@ export async function Shell({
   const setup = member ? await getSetup(member.id, member.cohort) : null
   const path = (await headers()).get('x-pathname') ?? ''
 
-  if (setup?.applies && !setup.hasBaseline && !isOpen(path)) {
+  if (setup?.applies && !setup.hasBaseline && !isOpen(path) && member?.enrolment === 'evergreen') {
     redirect('/journey/baseline')
+  }
+
+  /*
+   * 5.0 members see no chapters before their programme begins (Henri, 29 Nov
+   * 2026). Core picks a start date in onboarding and waits there until week 1
+   * opens; Pro waits there until their cohort is scheduled and begins.
+   */
+  if (setup?.applies && member && !isAdmin && openThrough === 0 && !isOpen(path)) {
+    if (member.enrolment === 'evergreen' && !setup.hasBaseline) redirect('/journey/baseline')
+    /* Once a Core member has picked their start date, the home page opens so
+       they can be walked round it; every week stays locked until the start
+       (Henri, 30 Nov 2026). */
+    const startChosen = member.enrolment === 'evergreen' && Boolean(member.programmeStartDate)
+    if (!(startChosen && (path === '/' || path === ''))) redirect('/onboarding')
   }
 
   return (

@@ -253,9 +253,9 @@ export const BASELINE: Journey = {
    * they get. The title is the sentence that is actually true, which is that
    * the next sixteen weeks are about to be shaped around what they say here.
    */
-  title: 'Tell us about you',
+  title: 'Tell me about you',
   slot: 'baseline',
-  lead: 'Fourteen questions, about six minutes. What you say here is what the next sixteen weeks get built around.',
+  lead: 'Fourteen questions. Take as long as you like, but try to do it in one sitting.',
   steps: [
     {
       title: 'This shapes your programme',

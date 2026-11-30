@@ -71,7 +71,7 @@ export function Tour({ firstName }: { firstName: string | null }) {
             {firstName ? `Right ${firstName}, here is the place` : 'Here is the place'}
           </h2>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-72">
-            Six quick stops, about a minute. You can stop at any point, and it is in your account
+            A few quick stops, about a minute. You can stop at any point, and it is in your account
             if you want it again.
           </p>
           <div className="mt-7 flex flex-col gap-2.5">

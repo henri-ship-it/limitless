@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import { supabaseConfigured } from '@/lib/env'
+import { PREVIEW_TOURED_COOKIE, previewEnrolment, supabaseConfigured } from '@/lib/env'
+import { cookies } from 'next/headers'
 import { getMember } from '@/lib/member'
 import { closingEntry, isWritten, weekTick } from '@/lib/week-close'
 import { journalEntries } from '@/content/journal'
@@ -225,6 +226,11 @@ export async function setAltEmail(memberId: string, email: string) {
  * the platform not listening.
  */
 export async function finishTour() {
+  /* PREVIEW ONLY: remember the walkthrough in a cookie, never a database. */
+  if (!supabaseConfigured && previewEnrolment === 'evergreen') {
+    ;(await cookies()).set(PREVIEW_TOURED_COOKIE, '1', { path: '/' })
+    return { error: null }
+  }
   const session = await requireMember()
   if (!session) return { error: 'Sign in first' }
 
