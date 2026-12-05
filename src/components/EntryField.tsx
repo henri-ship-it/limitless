@@ -3,6 +3,8 @@
 import type { Field } from '@/content/entry-fields'
 import { Dictate } from './Dictate'
 import { Grow } from './Grow'
+import { YearGrid } from './YearGrid'
+import { MonthGrid } from './MonthGrid'
 import { EntryText } from './EntryText'
 
 type Value = string | string[]
@@ -104,6 +106,22 @@ export function EntryField({ field, path, values, onChange }: Props) {
             </div>
           ))}
         </div>
+      </div>
+    )
+  }
+
+  /*
+   * The two worksheets of week fifteen. Both hold a list rather than a line,
+   * which the field already carries, so they save and reload like any other
+   * answer with nothing special in the entry around them.
+   */
+  if (field.kind === 'year' || field.kind === 'month') {
+    const list = Array.isArray(value) ? value : undefined
+    const Grid = field.kind === 'year' ? YearGrid : MonthGrid
+    return (
+      <div>
+        <Label field={field} />
+        <Grid value={list} onChange={(next) => onChange(path, next)} />
       </div>
     )
   }

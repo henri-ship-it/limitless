@@ -607,6 +607,106 @@ export const entryOverrides: Record<number, EntryOverride> = {
     // to write about a name.
     hideExercise: true,
   },
+  /*
+   * Week 15's two worksheets, rebuilt from the printed page.
+   *
+   * Both are forms: a repeated block on 102, a question with two boxes under
+   * it four times over on 104. The parser reads a page as a run of prompts,
+   * so what came through was the labels of those forms in the order the text
+   * happened to sit on the page, split across the opening, the prompts and
+   * the closing lines, with the questions themselves landing as framing text.
+   * Neither entry asked anything a member could answer.
+   */
+  102: {
+    title: 'Daily Boundaries',
+    exercise: {
+      intro: [
+        'Create intentional transition rituals and outline clear boundaries to fully separate work intensity from personal restoration while maintaining excellence in both.',
+        'Your daily timeline. Three transitions, in the order they happen.',
+      ],
+      fields: [
+        {
+          kind: 'group',
+          label: 'One',
+          fields: [
+            { kind: 'line', label: 'Time:' },
+            { kind: 'line', label: 'To:' },
+            { kind: 'line', label: 'Mode:' },
+            { kind: 'text', label: 'Ritual & cue:' },
+            { kind: 'text', label: 'Boundaries & reminders:' },
+          ],
+        },
+        {
+          kind: 'group',
+          label: 'Two',
+          fields: [
+            { kind: 'line', label: 'Time:' },
+            { kind: 'line', label: 'To:' },
+            { kind: 'line', label: 'Mode:' },
+            { kind: 'text', label: 'Ritual & cue:' },
+            { kind: 'text', label: 'Boundaries & reminders:' },
+          ],
+        },
+        {
+          kind: 'group',
+          label: 'Three',
+          fields: [
+            { kind: 'line', label: 'Time:' },
+            { kind: 'line', label: 'To:' },
+            { kind: 'line', label: 'Mode:' },
+            { kind: 'text', label: 'Ritual & cue:' },
+            { kind: 'text', label: 'Boundaries & reminders:' },
+          ],
+        },
+      ],
+    },
+  },
+  104: {
+    title: 'Seasonal Flexibility',
+    exercise: {
+      intro: [
+        'Different phases require different approaches. Expand your range to thrive in any context.',
+      ],
+      fields: [
+        {
+          kind: 'group',
+          label: 'Action & drive seasons',
+          fields: [
+            { kind: 'note', text: 'When might you need to be more forceful and results-oriented?' },
+            { kind: 'text', label: 'Implementation phases:' },
+            { kind: 'text', label: 'Deadline / event periods:' },
+          ],
+        },
+        {
+          kind: 'group',
+          label: 'Logical & strategic seasons',
+          fields: [
+            { kind: 'note', text: 'When might you need to be more analytical and systematic?' },
+            { kind: 'text', label: 'Planning periods:' },
+            { kind: 'text', label: 'System development:' },
+          ],
+        },
+        {
+          kind: 'group',
+          label: 'Reflection & resolution seasons',
+          fields: [
+            { kind: 'note', text: 'When might you need to focus on helping others and reflection?' },
+            { kind: 'text', label: 'After intense projects:' },
+            { kind: 'text', label: 'During transitions:' },
+          ],
+        },
+        {
+          kind: 'group',
+          label: 'Collaboration & network seasons',
+          fields: [
+            { kind: 'note', text: 'When might you need to expand connections and seek input?' },
+            { kind: 'text', label: 'Expansion periods:' },
+            { kind: 'text', label: 'Complex challenges:' },
+          ],
+        },
+      ],
+    },
+  },
   // The reflective cycle, one pair of its stages per entry.
   //
   // The line introducing the questions was parsed as a prompt and given a box
@@ -685,15 +785,38 @@ export const entryOverrides: Record<number, EntryOverride> = {
     },
     hideExercise: true,
   },
-  // A month of calendars to mark up. There is nothing to type, and the day
-  // headings printed across them were read as prompts.
+  /*
+   * The year grid and the month, both worked rather than looked at.
+   *
+   * Each was a photograph of the printed page: fifty two weeks of boxes to
+   * shade on 99, a month of calendars on 100, and on the platform a member
+   * could read either and do nothing with it. 100 went further and said so,
+   * telling them the calendars were in their book, which is no use to anybody
+   * reading on a screen. The picture goes and the thing itself takes its
+   * place. The day headings printed across the calendars had been read as
+   * prompts, which is where "Mon tue wed thu fri sat" came from.
+   */
+  99: {
+    title: 'Periodise Your Seasons',
+    hideVisual: true,
+    exercise: {
+      intro: [
+        'Anticipate the ebbs and flows of work and wellbeing over the coming year. Identify when to push forward and when to recharge by shading in the boxes.',
+      ],
+      fields: [
+        { kind: 'year', label: 'The year ahead' },
+        { kind: 'text', label: 'Looking at the year laid out, what stands out?' },
+      ],
+    },
+  },
   100: {
     title: 'Monthly Rhythms',
+    hideVisual: true,
     exercise: {
       intro: [
         'Build restoration into your monthly planning before you need it. Strategic recovery prevents fatigue and amplifies your next sprint.',
       ],
-      fields: [{ kind: 'note', text: 'The calendars for this one are in your printed journal.' }],
+      fields: [{ kind: 'month', label: 'The month ahead' }],
     },
   },
   // The quotation is drawn rather than typed, so only the name came through.

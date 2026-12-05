@@ -20,6 +20,13 @@ export type Field =
   | { kind: 'scale'; label: string }
   /** A score set on a gauge, as the book draws it. */
   | { kind: 'gauge'; label: string }
+  /**
+   * The year as fifty two weeks of boxes, shaded for pushing and recharging.
+   * Saved as [the Monday it starts from, the work row, the wellbeing row].
+   */
+  | { kind: 'year'; label: string }
+  /** A month to write into, day by day. Saved as [the first, then each cell]. */
+  | { kind: 'month'; label: string }
   /** Guidance, not something to fill in. */
   | { kind: 'note'; text: string }
   /** A heading with its own fields beneath. */
