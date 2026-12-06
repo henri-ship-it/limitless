@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 
+import { firstOfMonth, monthFacts } from '@/lib/year'
+
 /**
  * A month to mark recovery into, before it is needed.
  *
@@ -18,24 +20,6 @@ import { useEffect, useState } from 'react'
 
 const COLUMNS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const CELLS = 35
-
-/** The first of the month a date falls in, as YYYY-MM-DD. */
-export function firstOfMonth(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`
-}
-
-function monthFacts(from: string) {
-  if (!/^\d{4}-\d{2}-01$/.test(from)) return null
-  const [year, month] = from.split('-').map(Number)
-  const first = new Date(Date.UTC(year, month - 1, 1))
-  if (Number.isNaN(first.getTime())) return null
-  return {
-    name: first.toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
-    /* Monday is nought, so the grid starts where the printed one does. */
-    offset: (first.getUTCDay() + 6) % 7,
-    length: new Date(Date.UTC(year, month, 0)).getUTCDate(),
-  }
-}
 
 export function MonthGrid({
   value,

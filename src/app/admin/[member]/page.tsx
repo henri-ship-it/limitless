@@ -23,6 +23,7 @@ import { EntryList } from '@/components/admin/EntryList'
 import { TheirBlueprint } from '@/components/admin/TheirBlueprint'
 import { ClosingReflection, CheckIns, type Pulses, type Reflection } from '@/components/admin/TheirFeedback'
 import { BLUEPRINT_SLOT } from '@/content/blueprint'
+import { describeSeason, monthFacts, readMonth, readYear } from '@/lib/year'
 import { AltEmail } from '@/components/admin/AltEmail'
 import { DraftMessage } from '@/components/admin/DraftMessage'
 import { MemberContact } from '@/components/admin/MemberContact'
@@ -318,6 +319,39 @@ function Answers({
     const field = Number.isInteger(index) ? entry?.fields[index] : undefined
     const label =
       field && field.kind !== 'note' && field.kind !== 'group' ? field.label : 'Answer'
+
+    /*
+     * The two worksheets of week fifteen hold a plan rather than a sentence,
+     * and printed as stored they are a line of JSON or a wall of digits. Read
+     * out here instead, because this page exists to be read.
+     */
+    if (field?.kind === 'year' && Array.isArray(value)) {
+      const { from, seasons } = readYear(value)
+      if (!seasons.length) continue
+      rows.push({
+        label,
+        value: [...seasons]
+          .sort((a, b) => a.start - b.start)
+          .map((s) => `${s.row === 'work' ? 'Work' : 'Wellbeing'}: ${describeSeason(s, from)}`)
+          .join('\n'),
+      })
+      continue
+    }
+
+    if (field?.kind === 'month' && Array.isArray(value)) {
+      const { from, notes } = readMonth(value)
+      const facts = monthFacts(from)
+      const written = notes
+        .map((note, cell) => ({ note: note?.trim() ?? '', date: facts ? cell - facts.offset + 1 : 0 }))
+        .filter((d) => d.note && d.date >= 1 && (!facts || d.date <= facts.length))
+      if (!written.length) continue
+      rows.push({
+        label: facts ? `${label}, ${facts.name}` : label,
+        value: written.map((d) => `${d.date}: ${d.note}`).join('\n'),
+      })
+      continue
+    }
+
     rows.push({ label, value: Array.isArray(value) ? value.filter(Boolean).join('\n') : value })
   }
 
