@@ -835,10 +835,57 @@ export const entryOverrides: Record<number, EntryOverride> = {
   },
   103: { title: 'The Finish Line Keeps Moving' },
   107: { title: 'Direction Over Speed' },
+  /*
+   * Week 16's two form pages, and the quotation between them.
+   *
+   * Neither 108 nor 110 has any artwork on the page, so what the detector
+   * found was the form itself: on 108 the milestone labels and the question
+   * under them, on 110 bare ruled lines and nothing else. Both were then
+   * shown above an exercise asking the same thing again, and on 108 the two
+   * milestones had nowhere to be written at all, because the picture of the
+   * lines was standing in for them.
+   */
+  108: {
+    title: 'Staying on Track',
+    exercise: {
+      intro: ['In order to meet your destination, when do you need to hit your milestones?'],
+      fields: [
+        { kind: 'line', label: 'Milestone 1:' },
+        { kind: 'line', label: 'Milestone 2:' },
+        {
+          kind: 'text',
+          label:
+            'Are your daily systems helping you get there? If not, how can you make them? If yes, how can you ensure you stick to them?',
+        },
+      ],
+    },
+  },
   109: {
     title: 'Do the Verb',
-    caption: { lines: ['Forget the noun, do the verb.'], author: 'Austin Kleon' },
+    /*
+     * The quotation is drawn into the picture, both halves of it, so setting
+     * it again underneath printed it twice. Only the name is set here, at the
+     * size of the lettering it stands under rather than the size meant for a
+     * caption this component renders.
+     */
+    caption: { lines: [], author: 'Austin Kleon', authorCqw: 1.96 },
     hideExercise: true,
+  },
+  110: {
+    title: 'Embrace the Seasons',
+    hideVisual: true,
+    exercise: {
+      /* The book sets this with an em dash, which published copy here does not use. */
+      intro: [
+        'Life moves in cycles: times to push, times to rest. Knowing where you are helps you work with your rhythm, not against it.',
+      ],
+      fields: [
+        {
+          kind: 'text',
+          label: 'What season are you in right now? How can you fully embrace it and reap its rewards?',
+        },
+      ],
+    },
   },
   111: { title: 'The Happiness of Pursuit' },
 }

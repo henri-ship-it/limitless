@@ -29,7 +29,13 @@ FORCE = {29, 32, 33, 43, 45, 47, 49, 57}
 # numbered slots. Their diagrams are built by make-goal-framework.py from the
 # vectors on entry 96, one stage of the framework lit per entry, so a full run
 # here must leave those files alone.
-NOT_ARTWORK = {52, 92, 93, 94, 95}
+#
+# Entries 108 and 110 are the same mistake again, in week 16. Neither page
+# carries any artwork: 108 is two milestone lines above a question, and 110 is
+# a question above ruled writing space, so what the detector found was the
+# form on one and bare ruling on the other. 108's diagram is built by
+# make-goal-framework.py instead; 110 has none and needs none.
+NOT_ARTWORK = {52, 92, 93, 94, 95, 108, 110}
 
 # Where the automatic bounds pull in text that belongs to the exercise, the
 # region is given directly, in points on the right hand page.

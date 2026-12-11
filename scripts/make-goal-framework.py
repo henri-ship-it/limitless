@@ -74,6 +74,12 @@ VARIANTS = {
          'blur': ['sys_text']},
     95: {'black': ['sys_leader', 'sys_text', 'sys_mark'],
          'blur': []},
+    # Week 16 asks when the milestones land and whether the systems are
+    # getting you there, so those are the two lit. The destination and the
+    # direction of travel stay grey: they are the context, not the question.
+    108: {'black': ['miles_leader', 'miles_text', 'miles_mark',
+                    'sys_leader', 'sys_text', 'sys_mark'],
+          'blur': []},
 }
 
 
